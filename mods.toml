@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="[10,)"
+license="All rights reserved"
+[[mods]]
+modId="flashback"
+version="0.39.10-neoforge.2"
+displayName="Flashback (Unofficial NeoForge Port)"
+authors="Moulberry"
+description="Private experimental client port for NeoForge 21.11.48"
+[[dependencies.flashback]]
+modId="neoforge"
+type="required"
+versionRange="[21.11.48]"
+side="CLIENT"
+[[dependencies.flashback]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.11]"
+side="CLIENT"
+[[mixins]]
+config="flashback.mixins.json"
+[[mixins]]
+config="lattice1201.mixins.json"
+[[mixins]]
+config="lattice1202.mixins.json"
+[[mixins]]
+config="lattice1204.mixins.json"
+[[mixins]]
+config="lattice1206.mixins.json"
+[[mixins]]
+config="lattice12111.mixins.json"
+[[mixins]]
+config="lattice1216.mixins.json"
+[[mixins]]
+config="lattice1219.mixins.json"
+[[dependencies.flashback]]
+modId="voicechat"
+type="optional"
+versionRange="[1.21.11-2.6.24,)"
+side="CLIENT"

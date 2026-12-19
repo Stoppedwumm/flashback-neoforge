@@ -1,0 +1,46 @@
+{
+  "pinned.zip": {
+    "url": "https://codeload.github.com/Moulberry/Flashback/zip/3b31c5f20f96a16ed8352ff079ad25c921f92bd5",
+    "sha256": "6d32fdc400f7d2da8372088f718eaffc479a0dad024ee6a2cdd92fc3093f26d2"
+  },
+  "mc": {
+    "url": "https://piston-meta.mojang.com/v1/packages/4d5135cf09ae5cffc9af649d7a5ab24934ebca7b/1.21.11.json",
+    "sha256": "2064b6bf20c19f8360ca1e63aaf1c5e8f52b96a0a23267b76fb3a6199dd74bc3"
+  },
+  "installer.jar": {
+    "url": "https://maven.neoforged.net/releases/net/neoforged/neoforge/21.11.48/neoforge-21.11.48-installer.jar",
+    "sha256": "1f14a4bac4aa885a497550fa5a8374451b7014cec27e1bb69ab16742fb689db0"
+  },
+  "ann.jar": {
+    "url": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/26.0.2/annotations-26.0.2.jar",
+    "sha256": "2037be378980d3ba9333e97955f3b2cde392aa124d04ca73ce2eee6657199297"
+  },
+  "inter.jar": {
+    "url": "https://maven.fabricmc.net/net/fabricmc/intermediary/1.21.11/intermediary-1.21.11-v2.jar",
+    "sha256": "f45b9530d0becae596fd48743e3ee1733cc2cdc69128cdb7d8d3571de163ab87"
+  },
+  "asm.jar": {
+    "url": "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.8/asm-9.8.jar",
+    "sha256": "876eab6a83daecad5ca67eb9fcabb063c97b5aeb8cf1fca7a989ecde17522051"
+  },
+  "upload/Flashback-0.39.10-for-MC1.21.11.jar": {
+    "url": "https://cdn.modrinth.com/data/4das1Fjq/versions/JTAZ57qO/Flashback-0.39.10-for-MC1.21.11.jar",
+    "sha256": "7ec58788ff8fbc64d609c9550896fb9cfe9436ae8b918101bfd8fad67498bc18"
+  },
+  "optional/simple-voice-chat.jar": {
+    "url": "https://cdn.modrinth.com/data/9eGKb6K1/versions/kDFaTifY/voicechat-neoforge-1.21.11-2.6.28.jar",
+    "sha256": "03b39421d3765785a3122cabda10f4053dd6482a63b5ede55301bbe7fffbfacb"
+  },
+  "optional/distanthorizons.jar": {
+    "url": "https://cdn.modrinth.com/data/uCdwusMi/versions/nJU5El3j/DistantHorizons-3.4.1-1.21.11-fabric-neoforge.jar",
+    "sha256": "8318e5629c7b2aa904b13fe1668899af53de8aee2d96e761bb2648994db1bfbc"
+  },
+  "optional/iris.jar": {
+    "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/6zJsI0eO/iris-neoforge-1.10.8%2Bmc1.21.11.jar",
+    "sha256": "250e04b77edd0cbfeb78b7e458a18154387ee82998a7aef06429b274ba37be98"
+  },
+  "optional/sodium.jar": {
+    "url": "https://cdn.modrinth.com/data/AANobbMI/versions/F0YAC5tk/sodium-neoforge-0.8.15%2Bmc1.21.11.jar",
+    "sha256": "4a35b9177f92664332a63a38686187bbaef942603a3afeb8cd7a62d5ed5e7610"
+  }
+}
