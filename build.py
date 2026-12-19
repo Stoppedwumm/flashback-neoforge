@@ -71,6 +71,11 @@ def extract_one(z, pattern, dest):
     Path(dest).write_bytes(z.read(name))
 
 
+if sys.platform == "darwin":
+    run("bash", root / "audio/mac.sh")
+elif not Path("mac-audio.zip").exists():
+    raise SystemExit("Place the macOS helper artifact mac-audio.zip in build/ first. See README.md.")
+
 inputs = json.loads((root / "inputs.json").read_text())
 fetch(inputs)
 original = next(k for k in inputs if k.startswith("upload/"))
@@ -163,8 +168,9 @@ run(
     "out",
     *sorted(Path("port").rglob("*.java")),
 )
-dest = Path("Flashback-0.39.10-NeoForge-21.11.48-r3.jar")
+dest = Path("Flashback-0.39.10-NeoForge-21.11.48-r4.jar")
 with ZipFile(dest.with_suffix(".tmp"), "w", ZIP_DEFLATED, compresslevel=2) as w:
+    w.write("mac-audio.zip", "mac-audio.zip")
     for f in [original, cp[6], "lattice.jar"]:
         with ZipFile(f) as z:
             for n in z.namelist():
@@ -210,6 +216,8 @@ with ZipFile(dest.with_suffix(".tmp"), "w", ZIP_DEFLATED, compresslevel=2) as w:
                         {k: v for k, v in json.loads(data).items() if v is not None},
                         ensure_ascii=False,
                     )
+                if n == "assets/flashback/lang/en_us.json":
+                    data = json.dumps(json.loads(data) | json.loads((root / "audio/lang.json").read_text()))
                 w.writestr(n, data)
     for p in sorted(Path("out").rglob("*.class")):
         w.write(p, p.relative_to("out"))

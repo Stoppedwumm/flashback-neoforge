@@ -13,6 +13,7 @@ jobs:
         with:
           persist-credentials: false
       - run: bash audio/mac.sh
+      - run: python3 audio/test.py
       - uses: actions/upload-artifact@v4
         with:
           name: mac-audio

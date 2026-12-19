@@ -1,0 +1,12 @@
+{
+  "flashback.capture.mic": "Record microphone (macOS)",
+  "flashback.capture.mic.description": "Record the default microphone in new replays, including automatic recordings. This works independently of voice chat mute and push-to-talk.",
+  "flashback.capture.app": "Record app audio (macOS)",
+  "flashback.capture.app.description": "Record the selected application's output into new replays. Get permission from everyone first. The replay ZIP includes this audio.",
+  "flashback.capture.name": "App to record",
+  "flashback.capture.name.description": "Exact running application name or bundle ID. Open Discord before starting a recording.",
+  "flashback.capture.micVolume": "Microphone playback volume (%)",
+  "flashback.capture.micVolume.description": "Replay and export volume. Zero mutes playback. The original track stays in the replay.",
+  "flashback.capture.appVolume": "App playback volume (%)",
+  "flashback.capture.appVolume.description": "Replay and export volume. Zero mutes playback. The original track stays in the replay."
+}

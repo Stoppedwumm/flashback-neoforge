@@ -350,3 +350,79 @@ patch_once(movement, travel, travel + """
                 this.flashback$ownsNoGravity = false;
             }
         }""")
+
+# Independent optional microphone and application tracks.
+import shutil
+capture_dir = Path("port/capture")
+capture_dir.mkdir(exist_ok=True)
+for source in (Path(__file__).resolve().parent / "src").glob("*.java"):
+    shutil.copyfile(source, capture_dir / source.name)
+
+config = Path("port/configuration/FlashbackConfigV1.java")
+category = "public static class SubcategoryRecording {"
+patch_once(config, category, category + """
+        @LatticeOption(title="flashback.capture.mic", description="!!.description")
+        @LatticeWidgetButton
+        public boolean captureMic = false;
+        @LatticeOption(title="flashback.capture.app", description="!!.description")
+        @LatticeWidgetButton
+        public boolean captureApp = false;
+        @LatticeOption(title="flashback.capture.name", description="!!.description")
+        @LatticeWidgetTextField
+        public String captureAppName = "Discord";
+        @LatticeOption(title="flashback.capture.micVolume", description="!!.description")
+        @LatticeIntRange(min=0,max=100,step=5,clampMin=0,clampMax=100,clampStep=1)
+        @LatticeWidgetSlider
+        public int micVolume = 100;
+        @LatticeOption(title="flashback.capture.appVolume", description="!!.description")
+        @LatticeIntRange(min=0,max=100,step=5,clampMin=0,clampMax=100,clampStep=1)
+        @LatticeWidgetSlider
+        public int appVolume = 100;
+""")
+saver = Path("port/io/AsyncReplaySaver.java")
+patch_once(saver, "private final Path recordFolder;", """private final Path recordFolder;
+    public Path audioFolder() { return this.recordFolder; }""")
+rec = Path("port/record/Recorder.java")
+patch_once(rec, "private final AsyncReplaySaver asyncReplaySaver;", """private final AsyncReplaySaver asyncReplaySaver;
+    private final com.moulberry.flashback.capture.AudioCapture capture;""")
+patch_once(rec, "this.metadata.worldName = worldName;", """this.metadata.worldName = worldName;
+        capture = new com.moulberry.flashback.capture.AudioCapture(asyncReplaySaver, asyncReplaySaver.audioFolder());""")
+patch_once(rec, "this.finishedPausing |= this.wasPaused", """capture.tick(wroteNewTick);
+        this.finishedPausing |= this.wasPaused""")
+patch_once(rec, "this.isPaused = paused;", """this.isPaused = paused;
+        if (paused) capture.pause();""")
+patch_once(rec, "return this.asyncReplaySaver.finish();", """capture.close();
+        return this.asyncReplaySaver.finish();""")
+patch_once(Path("port/record/ReplayExporter.java"), "zipOut.close();", """com.moulberry.flashback.capture.PcmTrack.archive(recordFolder, zipOut);
+            zipOut.close();""")
+patch_once(server, "private FileSystem playbackFileSystem;", """private FileSystem playbackFileSystem;
+    public final com.moulberry.flashback.capture.ReplayAudio capturedAudio;""")
+patch_once(server, "this.playbackFileSystem = info.playbackFileSystem();", """this.playbackFileSystem = info.playbackFileSystem();
+        capturedAudio = new com.moulberry.flashback.capture.ReplayAudio(this.playbackFileSystem);""")
+preview = Path("port/mixin/MixinMinecraft.java")
+anchor = "editorState.applyKeyframes(new MinecraftKeyframeHandler((Minecraft) (Object) this), (float) replayServer.getPartialReplayTick());"
+patch_once(preview, anchor, anchor + """
+                if (!paused) replayServer.capturedAudio.preview(replayServer.getPartialReplayTick());""")
+patch_once(Path("port/mixin/audio/MixinSoundEngine.java"), "FlashbackAudioManager.invalidateLoadedBuffers();", """FlashbackAudioManager.invalidateLoadedBuffers();
+        var replay = Flashback.getReplayServer();
+        if (replay != null && replay.capturedAudio != null) replay.capturedAudio.invalidate();""")
+manager = Path("port/sound/FlashbackAudioManager.java")
+patch_once(manager, """if (!instance.claimed) {
+                instance.channelHandle.execute(Channel::stop);
+            }
+            instance.claimed = false;
+        }""", """if (!instance.claimed && instance.channelHandle != null) {
+                instance.channelHandle.execute(Channel::stop);
+            }
+        }
+        instances.removeIf(instance -> !instance.claimed || instance.channelHandle == null);
+        for (var instance : instances) instance.claimed = false;""")
+export = Path("port/exporting/ExportJob.java")
+anchor = "SOFTLoopback.alcRenderSamplesSOFT(device, audioBuffer, renderSamples);"
+patch_once(export, anchor, anchor + """
+                if (!frozen) {
+                    double next = tickIndex + 1 < ticks.size() ? ticks.get(tickIndex + 1).serverTick
+                            : currentTickDouble + 20.0 / this.settings.framerate();
+                    replayServer.capturedAudio.mix(audioBuffer, channels, renderSamples,
+                            this.settings.startTick() + currentTickDouble, this.settings.startTick() + next);
+                }""")
