@@ -1,0 +1,19 @@
+name: macOS audio helper
+on:
+  push:
+    paths: ['audio/**', '.github/workflows/audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash audio/mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-audio
+          path: build/mac-audio.zip
