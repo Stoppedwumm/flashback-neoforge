@@ -3,7 +3,7 @@ loaderVersion="[10,)"
 license="All rights reserved"
 [[mods]]
 modId="flashback"
-version="0.39.10-neoforge.2"
+version="0.39.10-neoforge.3"
 displayName="Flashback (Unofficial NeoForge Port)"
 authors="Moulberry"
 description="Private experimental client port for NeoForge 21.11.48"

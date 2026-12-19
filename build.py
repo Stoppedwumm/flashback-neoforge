@@ -132,6 +132,7 @@ run(
 )
 aw = next(Path(".").glob("Flashback-*/src/main/resources/flashback.accesswidener"))
 Path("aw").write_text(aw.read_text() + """
+accessible method net/minecraft/server/level/ServerPlayerGameMode setGameModeForPlayer (Lnet/minecraft/world/level/GameType;Lnet/minecraft/world/level/GameType;)V
 accessible method net/minecraft/server/level/ServerLevel sendParticles (Lnet/minecraft/server/level/ServerPlayer;ZDDDLnet/minecraft/network/protocol/Packet;)Z
 accessible method net/minecraft/client/renderer/RenderPipelines register (Lcom/mojang/blaze3d/pipeline/RenderPipeline;)Lcom/mojang/blaze3d/pipeline/RenderPipeline;
 """)
@@ -162,7 +163,7 @@ run(
     "out",
     *sorted(Path("port").rglob("*.java")),
 )
-dest = Path("Flashback-0.39.10-NeoForge-21.11.48-r2.jar")
+dest = Path("Flashback-0.39.10-NeoForge-21.11.48-r3.jar")
 with ZipFile(dest.with_suffix(".tmp"), "w", ZIP_DEFLATED, compresslevel=2) as w:
     for f in [original, cp[6], "lattice.jar"]:
         with ZipFile(f) as z:

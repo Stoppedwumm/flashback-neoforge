@@ -288,3 +288,65 @@ p.write_text(
 )
 m["client"].remove("language.MixinClientLanguage")
 Path("flashback.mixins.json").write_text(json.dumps(m, indent=2))
+
+# Prepare the viewer after saved data has loaded, before the login and
+# abilities packets are created. Recorded FlashbackFakePlayers are separate.
+def patch_once(path, before, after):
+    source = path.read_text()
+    if source.count(before) != 1:
+        raise RuntimeError(f"Unexpected replay camera patch target in {path}: {before}")
+    path.write_text(source.replace(before, after))
+
+
+server = Path("port/playback/ReplayServer.java")
+place = "super.placeNewPlayer(connection, serverPlayer, commonListenerCookie);"
+patch_once(server, place, """if (serverPlayer instanceof ReplayPlayer viewer) {
+                    viewer.gameMode.setGameModeForPlayer(net.minecraft.world.level.GameType.SPECTATOR, null);
+                    viewer.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+                    viewer.resetFallDistance();
+                }
+                """ + place)
+
+# Keep the initial follow request pending when a teleport is rejected.
+patch_once(server, """replayViewer.followLocalPlayerNextTick = false;
+                replayViewer.teleportTo(currentLevel, follow.getX(), follow.getY(), follow.getZ(), Set.of(),
+                    follow.getYRot(), follow.getXRot(), false);""",
+"""replayViewer.followLocalPlayerNextTick = !replayViewer.teleportTo(
+                    currentLevel, follow.getX(), follow.getY(), follow.getZ(), Set.of(),
+                    follow.getYRot(), follow.getXRot(), false);""")
+
+# Repair lost flight before both vanilla travel and EnhancedFlight. Only
+# suppress gravity for the spectator camera while this replay is active.
+movement = Path("port/mixin/movement/MixinPlayerEntity.java")
+travel = "public void travel(Vec3 movementInput, CallbackInfo ci) {"
+marker = '@Inject(method="travel", at=@At(value = "HEAD"), cancellable = true)'
+patch_once(movement, marker, """@org.spongepowered.asm.mixin.Unique
+    private boolean flashback$ownsNoGravity;
+
+    """ + marker)
+patch_once(movement, travel, travel + """
+        if ((Object)this instanceof LocalPlayer viewer) {
+            var client = net.minecraft.client.Minecraft.getInstance();
+            boolean freeCamera = viewer == client.player && client.gameMode != null
+                && client.gameMode.isSpectator() && Flashback.getReplayServer() != null
+                && !viewer.isPassenger() && client.getCameraEntity() == viewer;
+            if (freeCamera) {
+                var abilities = viewer.getAbilities();
+                if (!abilities.flying || !abilities.mayfly) {
+                    abilities.mayfly = true;
+                    abilities.flying = true;
+                    if (viewer.getDeltaMovement().y < 0 && !viewer.input.keyPresses.shift()) {
+                        viewer.setDeltaMovement(viewer.getDeltaMovement().with(
+                            net.minecraft.core.Direction.Axis.Y, 0.0));
+                    }
+                }
+                if (!viewer.isNoGravity()) {
+                    viewer.setNoGravity(true);
+                    this.flashback$ownsNoGravity = true;
+                }
+                viewer.resetFallDistance();
+            } else if (this.flashback$ownsNoGravity) {
+                viewer.setNoGravity(false);
+                this.flashback$ownsNoGravity = false;
+            }
+        }""")
